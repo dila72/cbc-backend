@@ -1,11 +1,17 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import studentRouter from './routes/studentsRouter.js';
 import userRouter from './routes/userRouter.js';
 import jwt from 'jsonwebtoken';
 import productRouter from './routes/productRouter.js';
+import cors from "cors";
+import dotenv from "dotenv";
+
+dotenv.config();
+
 
 const app = express();
+
+app.use(cors())
 
 app.use(express.json());
 
@@ -14,9 +20,10 @@ app.use(
        let token = req.header("Authorization")
 
         if(token != null){
-            token = token.replace("Bearer ","")
+            token = token.replace("Bearer ","") //remove the bearer word from the token
             console.log(token)
-            jwt.verify(token,"jwt-secret",(err, decoded)=>{
+            //decode the token
+            jwt.verify(token,process.env.JWT_SECRET,(err, decoded)=>{  
                 if(decoded == null){
                     res.json({
                         message: "invalid token please login again"
@@ -29,12 +36,12 @@ app.use(
                    
             })
         }
-        next()
+        next()   //pass the details to the relevant route
 
     }
 )
 
-const connectionString = "mongodb+srv://admin:dila2001@cluster0.osr5lw2.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
+const connectionString = process.env.MONGO_URI;
 
 mongoose.connect(connectionString).then(() => {
     console.log("Database connected successfully");
@@ -44,9 +51,9 @@ mongoose.connect(connectionString).then(() => {
 }
 )
 
-app.use("/students",studentRouter);
-app.use("/users",userRouter);
-app.use("/products", productRouter);
+
+app.use("/api/users",userRouter);
+app.use("/api/products", productRouter);
 
 
 
