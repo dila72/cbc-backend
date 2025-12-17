@@ -63,7 +63,7 @@ export async function deleteProduct(req,res){
     }catch(err){
         console.error(err);
         res.status(500).json({
-            message: "Failes to delete product"
+            message: "Failed to delete product"
         });
     }
 }
